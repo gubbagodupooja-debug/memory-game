@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Greek Memory Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      text-align: center;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    #score {
+      font-size: 20px;
+      margin: 10px;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 100px);
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .card {
+      width: 100px;
+      height: 100px;
+      background: #2c3e50;
+      color: white;
+      font-size: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .card.flipped,
+    .card.matched {
+      background: #1abc9c;
+      cursor: default;
+    }
+
+    .hidden {
+      visibility: hidden;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Greek Alphabet Memory Game</h1>
+<div id="score">Score: 100</div>
+
+<div class="game-board" id="gameBoard"></div>
+
+<script>
+  const symbols = ['α','β','γ','δ','ε','ζ','η','θ'];
+  let cards = [...symbols, ...symbols];
+  let score = 100;
+
+  let firstCard = null;
+  let secondCard = null;
+  let lockBoard = false;
+
+  const board = document.getElementById("gameBoard");
+  const scoreDisplay = document.getElementById("score");
+
+  function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+  }
+
+  function createBoard() {
+    shuffle(cards);
+    cards.forEach(symbol => {
+      const card = document.createElement("div");
+      card.classList.add("card");
+      card.dataset.symbol = symbol;
+      card.innerText = "?";
+      card.addEventListener("click", flipCard);
+      board.appendChild(card);
+    });
+  }
+
+  function flipCard() {
+    if (lockBoard || this === firstCard || this.classList.contains("matched")) return;
+
+    this.innerText = this.dataset.symbol;
+    this.classList.add("flipped");
+
+    if (!firstCard) {
+      firstCard = this;
+      return;
+    }
+
+    secondCard = this;
+    checkMatch();
+  }
+
+  function checkMatch() {
+    if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+      firstCard.classList.add("matched");
+      secondCard.classList.add("matched");
+      resetTurn();
+      checkGameEnd();
+    } else {
+      lockBoard = true;
+      score -= 4;
+      scoreDisplay.innerText = "Score: " + score;
+
+      setTimeout(() => {
+        firstCard.innerText = "?";
+        secondCard.innerText = "?";
+        firstCard.classList.remove("flipped");
+        secondCard.classList.remove("flipped");
+        resetTurn();
+
+        if (score <= 0) {
+          alert("Game Over! Score is 0");
+          location.reload();
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTurn() {
+    [firstCard, secondCard] = [null, null];
+    lockBoard = false;
+  }
+
+  function checkGameEnd() {
+    const matchedCards = document.querySelectorAll(".matched");
+    if (matchedCards.length === cards.length) {
+      alert("Congratulations! You matched all cards 🎉");
+    }
+  }
+
+  createBoard();
+</script>
+
+</body>
+</html>
